@@ -3,6 +3,9 @@ on: [push]
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # octocov commits the coverage badge
+      actions: read
     steps:
       - uses: actions/checkout@v7
       - name: Set up Go

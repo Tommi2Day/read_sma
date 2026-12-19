@@ -1,5 +1,9 @@
 # read_sma
 
+[![CI](https://github.com/Tommi2Day/read_sma/actions/workflows/main.yml/badge.svg)](https://github.com/Tommi2Day/read_sma/actions/workflows/main.yml)
+[![coverage](docs/coverage.svg)](https://github.com/Tommi2Day/read_sma/actions/workflows/main.yml)
+![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/tommi2day/read_sma)
+
 Log SMA Sunny Home Manager / Energy Meter and SMA inverter data to MQTT and VictoriaMetrics.
 
 - **Home Manager / Energy Meter**: received passively from the Speedwire multicast group `239.12.255.254:9522`.
