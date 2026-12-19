@@ -1,0 +1,19 @@
+[Unit]
+Description=SMA Home Manager and inverter reader
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/tmp
+ExecStart=/usr/bin/read_sma -C /etc/read_sma/read_sma.yml
+SyslogIdentifier=read_sma
+StandardOutput=syslog
+StandardError=syslog
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

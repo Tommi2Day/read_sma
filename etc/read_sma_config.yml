@@ -1,0 +1,47 @@
+# Copy this example, replace the placeholders, and restrict access to the file.
+refresh: 15 # publishing interval in seconds
+log_level: error
+
+# SMA Home Manager / Energy Meter, received by Speedwire multicast.
+# Remove this section or set it to null to disable.
+homemanager:
+  # local IP or name of the network interface in the meter's LAN; empty = listen on all active interfaces
+  interface: ""
+  # only log these serial numbers; empty = all meters
+  serials: []
+  group: "239.12.255.254"
+  port: 9522
+  timeout: 10
+  # VictoriaMetrics measurement; default <victoriametrics.measurement>_homemanager
+  # measurement: "SMA_homemanager"
+
+# SMA inverters, read by Modbus TCP (must be enabled on the inverter).
+# Set to [] to disable.
+inverters:
+  - name: "roof"
+    host: "<inverter-ip>"
+    port: 502
+    unit: 3
+    timeout: 5
+    # default <victoriametrics.measurement>_inverter
+    # measurement: "SMA_roof"
+
+# Optional: remove this section or set it to null to disable MQTT publishing.
+mqtt:
+  mqtthost: "<mqtt-host>"
+  mqttport: 1883
+  mqtttopic: "SMA" # messages go to SMA/homemanager/<serial> and SMA/inverter/<name>
+  # Set both credentials to enable broker authentication; otherwise leave empty.
+  mqttuser: ""
+  mqttpass: ""
+
+# Optional: remove this section or set it to null to disable VictoriaMetrics.
+victoriametrics:
+  url: "http://<victoriametrics-host>:8428"
+  measurement: "SMA" # prefix of the measurements SMA_homemanager and SMA_inverter
+  job: "dataload"
+  instance: "<instance-name>"
+  timeout: 5
+  # Set both credentials to enable HTTP Basic authentication; otherwise leave empty.
+  user: ""
+  password: ""

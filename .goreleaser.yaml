@@ -1,0 +1,101 @@
+---
+project_name: read_sma
+version: 2
+builds:
+  - env:
+      - CGO_ENABLED=0
+    targets:
+      - linux_amd64
+      - linux_arm
+      - linux_arm64
+      - windows_amd64
+      - darwin_amd64
+      - darwin_arm64
+
+    ldflags:
+      - -s -w
+      - -X read_sma/cmd.Version={{.Version}}
+      - -X read_sma/cmd.Commit={{.ShortCommit}}
+      - -X read_sma/cmd.Date={{ time "2006-01-02" }}
+      - -X read_sma/cmd.Name={{.ProjectName}}
+
+changelog:
+  use: git
+  filters:
+    exclude:
+      - '^Merge branch'
+  groups:
+    - title: Features
+      regexp: "^.*feat[(\\w)]*:+.*$"
+      order: 0
+    - title: 'Bug fixes'
+      regexp: "^.*fix[(\\w)]*:+.*$"
+      order: 1
+    - title: 'Refactoring'
+      regexp: "^.*refactor[(\\w)]*:+.*$"
+      order: 2
+    - title: Others
+      order: 999
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-beta"
+
+archives:
+  - id: archive
+    formats: tar.gz
+    format_overrides:
+      - goos: windows
+        formats: zip
+    strip_binary_directory: true
+    files:
+        - "*.md"
+        - LICENSE
+        - src: etc/read_sma_config.yml
+          dst: etc/read_sma.yml
+
+nfpms:
+  -
+    id: packages
+    # dont use {{ .ProjectName }} here :(
+    package_name: read_sma
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # builds:
+    license: GPL-3
+    bindir: /usr/bin
+    vendor: Tommi2Day
+    maintainer: "Tommi2Day <tommi2day@github.com>"
+    description: |-
+     read_sma reads SMA Home Manager and inverter data and publishes it to MQTT and VictoriaMetrics.
+    formats:
+      - rpm
+      - deb
+      - apk
+    # dependencies:
+    provides:
+      # dont use {{ .ProjectName }} here :(
+      - read_sma
+    contents:
+      - src: "*.md"
+        dst: /usr/share/doc/{{ .ProjectName }}/
+      - src: LICENSE
+        dst: /usr/share/doc/{{ .ProjectName }}/
+      - src: etc/*
+        dst: /usr/share/doc/{{ .ProjectName }}/
+      - src: etc/read_sma_config.yml
+        dst: /etc/read_sma/read_sma.yml
+        type: config|noreplace
+        file_info:
+          mode: 0600
+
+release:
+  github:
+    owner: tommi2day
+    name: read_sma
+  replace_existing_draft: true
+  draft: true
+  header: |
+    ## read_sma Release {{ .Tag }} ({{ time "2006-01-02" }})
+  target_commitish: '{{ .Commit }}'
