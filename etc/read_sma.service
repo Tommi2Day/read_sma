@@ -12,6 +12,8 @@ ExecStart=/usr/bin/read_sma -C /etc/read_sma/read_sma.yml
 SyslogIdentifier=read_sma
 StandardOutput=syslog
 StandardError=syslog
+# StandardOutput=append:/var/log/read_sma.log
+# StandardError=append:/var/log/read_sma.log
 Restart=always
 RestartSec=3
 
