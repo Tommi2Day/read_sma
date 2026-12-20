@@ -143,6 +143,38 @@ Registers an inverter does not support, or which are currently not available, ar
 
 `dc*`, `intermediate_voltage` and `isolation_resistance` are read from solar inverters; `battery_*` and `grid_*_power` from battery inverters.
 
+## Grafana dashboard
+
+[`grafana/read_sma_dashboard.json`](grafana/read_sma_dashboard.json) shows the data stored in VictoriaMetrics, optionally together with a Tesla Powerwall logged by [read_powerwall](https://github.com/Tommi2Day/read_powerwall). The screenshots use synthetic demo data with one meter, two solar inverters and a Powerwall.
+
+1. In Grafana add a data source of type **Prometheus** with the VictoriaMetrics URL, e.g. `http://victoriametrics:8428`.
+2. Open **Dashboards → New → Import**, upload the JSON file and pick a folder.
+3. Select data source, meter, inverters and Powerwall job at the top of the dashboard. The inverter selection applies to the **Inverters** section only.
+
+Current power, battery state and the power history:
+
+![Current values, power and battery](docs/images/dashboard-overview.png)
+
+Energy of the selected time range and of the last 14 days:
+
+![Energy totals and energy per day](docs/images/dashboard-energy.png)
+
+Grid values per phase:
+
+![Power, current, voltage and frequency](docs/images/dashboard-phases.png)
+
+Inverter details:
+
+![Inverter overview, AC and DC values and temperatures](docs/images/dashboard-inverters.png)
+
+Notes:
+
+- The queries use the default measurement names `SMA_homemanager` and `SMA_inverter`. Adjust them if you set `measurement` in the configuration.
+- **House consumption** is grid import - feed-in + AC power of all inverters + Powerwall power. It is only correct if the meter is at the grid connection point and every PV and battery inverter is configured.
+- SMA inverters with a `battery_charge` value count as battery, all others as PV. PV values come from the SMA inverters, not from the Powerwall.
+- The Powerwall metrics are `<measurement>_battery`, `_percentage` and `_load` with read_powerwall measurement `Tesla` (any case). Select exactly one job to avoid counting the same Powerwall twice. The charge is the value reported by the gateway, which can differ from the Tesla app.
+- Days in **Energy per day** are split at 00:00 UTC.
+
 ## Testing
 
 ```sh
